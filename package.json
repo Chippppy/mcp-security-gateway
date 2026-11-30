@@ -1,0 +1,49 @@
+{
+  "name": "mcp-security-gateway",
+  "version": "0.1.0",
+  "description": "Proxy between agent and MCP servers enforcing policy, logging calls, detecting tampering",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "lint": "eslint src tests examples scripts",
+    "typecheck": "tsc --noEmit",
+    "pretest": "npm run build",
+    "test": "jest",
+    "check:defences": "node scripts/check-defences.mjs",
+    "eval:scanner": "npm run build && node scripts/eval-scanner.mjs",
+    "bench:latency": "npm run build && node scripts/bench-latency.mjs",
+    "demo": "npm run build && node examples/demo.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "better-sqlite3": "13.2.0",
+    "js-yaml": "4.1.0",
+    "zod": "3.24.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.31.0",
+    "@types/better-sqlite3": "7.6.13",
+    "@types/jest": "29.5.14",
+    "@types/js-yaml": "4.0.0",
+    "@types/node": "22.13.1",
+    "eslint": "9.31.0",
+    "jest": "29.7.0",
+    "ts-jest": "29.2.6",
+    "typescript": "5.8.2",
+    "typescript-eslint": "8.39.1"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "mcp-gateway": "dist/main.js"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "docs"
+  ]
+}
