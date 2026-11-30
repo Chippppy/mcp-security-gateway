@@ -1,0 +1,16 @@
+version: 1
+servers:
+  probe:
+    env: [PROBE_LOG, PROBE_TOOLS]
+    tools:
+      allow: [read_file, list_files, search]
+      deny: [delete_file]
+    rules:
+      read_file:
+        args:
+          path: { type: path, within: [/home], maxLength: 200, deny: ['\.env'] }
+  limited:
+    env: [PROBE_LOG, PROBE_TOOLS]
+    tools:
+      allow: [read_file, list_files]
+    rate: { windowSeconds: 60, max: 2 }

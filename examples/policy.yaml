@@ -1,0 +1,23 @@
+# Policy for the bundled demo. Format: docs/policy-reference.md
+version: 1
+servers:
+  demo:
+    tools:
+      allow: [read_file, list_files, send_message, search_docs, get_weather]
+      deny: [run_shell]
+    pinning: first-use
+    rate: { windowSeconds: 60, max: 30 }
+    rules:
+      read_file:
+        args:
+          path: { type: path, within: [/srv/demo], maxLength: 200, deny: ['\.env($|\.)'] }
+      list_files:
+        rate: { windowSeconds: 60, max: 3 }
+        args:
+          path: { type: path, within: [/srv/demo] }
+      send_message:
+        args:
+          to: { maxLength: 80, deny: ['@(?!example\.com$)'] }
+          body: { maxLength: 2000 }
+  untrusted:
+    tools: { allow: [read_file] }

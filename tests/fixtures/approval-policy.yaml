@@ -1,0 +1,8 @@
+version: 1
+approval: { method: webhook, url: 'http://127.0.0.1:PORT/', timeoutSeconds: 2 }
+servers:
+  probe:
+    env: [PROBE_LOG, PROBE_TOOLS]
+    tools: { allow: [search] }
+    rules:
+      search: { approval: true }
