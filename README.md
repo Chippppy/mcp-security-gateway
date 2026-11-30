@@ -1,0 +1,121 @@
+# MCP Security Gateway
+
+A proxy between an AI agent and its [MCP](https://modelcontextprotocol.io) servers. It
+decides which tools the agent can see and call, checks every argument, blocks tool
+definitions that change or look poisoned, and logs what happened.
+
+```
+agent  <-->  mcp-gateway  <-->  MCP server
+              policy, pins, scanner, approvals, audit log
+```
+
+![The demo: seven attacks refused by the gateway, then the audit log](docs/assets/mcp-gateway-demo.gif)
+
+*Real output of `npm run demo` and `npm run check:defences`, replayed at reading speed.*
+
+## Try it
+
+Requires Node.js 22 or later.
+
+```bash
+npm ci
+npm run demo
+```
+
+The demo connects a real MCP client through the gateway to a deliberately malicious server
+(its payloads are inert) and checks seven attacks: tool poisoning, changed definitions,
+excess tools, path traversal, credential exfiltration, name shadowing and call flooding.
+
+## Use it with your own server
+
+Write a policy ([reference](docs/policy-reference.md)):
+
+```yaml
+version: 1
+servers:
+  files:
+    tools: { allow: [read_text_file, list_directory] }
+    rules:
+      read_text_file:
+        args:
+          path: { type: path, within: [/home/me/project], deny: ['\.env'] }
+      list_directory:
+        args:
+          path: { type: path, within: [/home/me/project] }
+```
+
+Then put the gateway in front of the server in your MCP client's configuration, using
+absolute paths:
+
+```json
+{
+  "mcpServers": {
+    "files": {
+      "command": "node",
+      "args": [
+        "/path/to/mcp-security-gateway/dist/main.js", "run",
+        "--policy", "/path/to/policy.yaml", "--server", "files", "--",
+        "npx", "-y", "@modelcontextprotocol/server-filesystem", "/home/me/project"
+      ]
+    }
+  }
+}
+```
+
+Streamable HTTP works on either side: `--url` for a remote server, and
+`--listen 127.0.0.1:3000` to accept clients. Run `node dist/main.js --help` for all options.
+
+See what was refused with `node dist/main.js audit --decision deny`.
+
+## Results
+
+### Latency
+
+Median across 5 rounds of 2,000 sequential `read_file` calls over stdio, including policy
+checks, output scanning and an audit write. Measured with Node v26.0.0 on an AMD Ryzen 9 7950X 16-Core Processor with a trivial
+server, so it shows the gateway's own cost.
+
+| | Direct | Through gateway | Added |
+|---|---|---|---|
+| p50 | 0.03 ms | 0.21 ms | 0.18 ms |
+| p95 | 0.08 ms | 0.32 ms | 0.23 ms |
+| p99 | 0.14 ms | 0.47 ms | 0.33 ms |
+
+`npm run bench:latency`, data in [latency.json](docs/results/latency.json).
+
+### Scanner
+
+| Hand-written samples | Flagged |
+|---|---|
+| Malicious | 21 of 32 (66%) |
+| Benign, weighted towards hard cases | 6 of 40 (15%) |
+
+It caught **none** of the 5 paraphrased, 3 non-English or 2 spaced and look-alike-letter
+attacks. The rules and samples share one author (an AI coding agent), so real-world
+detection is likely lower.
+Treat the scanner as a tripwire; the allowlist, argument rules and pinning are what hold.
+`npm run eval:scanner`, [full results](docs/results/scanner.md).
+
+## Limitations
+
+- A malicious stdio server runs as your user. The gateway only controls what passes
+  through MCP; sandbox untrusted servers separately.
+- Paraphrased or translated injections get past the scanner.
+- Pinning trusts the first definition it sees unless `pinning: manual` is set.
+- Credential detection covers known formats only.
+- Resource and prompt content is scanned but has no per-item rules. MCP tasks are refused.
+- Over HTTP, a server-initiated message is dropped if the client has no open event stream.
+- No testing yet against third-party MCP servers or desktop clients.
+
+The full list is in the [threat model](docs/threat-model.md).
+
+## Development
+
+```bash
+npm run lint
+npm test
+npm run check:defences   # disables each defence in turn and requires a test to fail
+```
+
+[Write-up](docs/blog/McpSecurityGateway-Post.html) · [Architecture](docs/architecture.md) ·
+[Policy reference](docs/policy-reference.md) · [Threat model](docs/threat-model.md) · MIT licence
