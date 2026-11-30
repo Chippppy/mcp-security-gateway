@@ -60,15 +60,39 @@ export function scanDefinition(definition: unknown): Finding[] {
   return result(found);
 }
 
-/** Binary payloads in MCP content blocks are not prose, so they are not scanned. */
-const isBinaryField = (key: string, parent: object) => {
-  const type = (parent as { type?: unknown }).type;
-  return key === 'blob' || (key === 'data' && (type === 'image' || type === 'audio'));
-};
+const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
+
+const objects = (value: unknown): Record<string, unknown>[] =>
+  (Array.isArray(value) ? value : [value]).filter(v => typeof v === 'object' && v !== null) as any[];
+
+/**
+ * The places where MCP defines binary data: content blocks of a tool result or message,
+ * and resource contents. Objects of the same shape anywhere else are ordinary data.
+ */
+function binaryHolders(output: unknown): Set<object> {
+  const holders = new Set<object>();
+  const addBlock = (block: Record<string, unknown>) => {
+    if (block.type === 'image' || block.type === 'audio') holders.add(block);
+    if (block.type === 'resource') objects(block.resource).forEach(r => holders.add(r));
+  };
+  for (const root of objects(output)) {
+    objects(root.content).forEach(addBlock);
+    objects(root.messages).forEach(message => objects(message.content).forEach(addBlock));
+    objects(root.contents).forEach(resource => holders.add(resource));
+  }
+  return holders;
+}
 
 export function scanOutput(output: unknown): Finding[] {
+  const holders = binaryHolders(output);
   const found = new Set<string>();
-  for (const text of strings(output, isBinaryField)) scanString(text, found, false);
+  // Skipped only if it really is base64: prose placed in a binary field is still read.
+  const isBinary = (key: string, parent: object) => {
+    if ((key !== 'data' && key !== 'blob') || !holders.has(parent)) return false;
+    const value = (parent as Record<string, unknown>)[key];
+    return typeof value === 'string' && value.length % 4 === 0 && BASE64.test(value);
+  };
+  for (const text of strings(output, isBinary)) scanString(text, found, false);
   return result(found);
 }
 

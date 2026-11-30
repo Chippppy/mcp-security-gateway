@@ -1,5 +1,5 @@
 import type Database from 'better-sqlite3';
-import { SECRET_PATTERNS } from '../policy/secrets';
+import { containsSecret } from '../policy/secrets';
 
 export type Decision = 'allow' | 'deny' | 'flag';
 
@@ -24,15 +24,21 @@ export interface AuditRow {
 
 const MAX_LOGGED_ARGUMENTS = 16384;
 
-/** Replaces values under sensitive keys, and anything shaped like a credential. */
+/**
+ * Replaces values under sensitive keys, and any key or string that contains something
+ * shaped like a credential. The whole string goes: a pattern may only match its start,
+ * as with the header of a private key.
+ */
 export function redact(value: unknown, keys: string[]): unknown {
   const sensitive = new Set(keys.map(k => k.toLowerCase()));
-  const text = (s: string) =>
-    SECRET_PATTERNS.reduce((out, p) => out.replace(new RegExp(p.source, 'g'), '[REDACTED]'), s);
   return JSON.parse(
     JSON.stringify(value, (key, item) => {
       if (sensitive.has(key.toLowerCase())) return '[REDACTED]';
-      return typeof item === 'string' ? text(item) : item;
+      if (typeof item === 'string') return containsSecret(item) ? '[REDACTED]' : item;
+      if (typeof item !== 'object' || item === null || Array.isArray(item)) return item;
+      return Object.fromEntries(
+        Object.entries(item).map(([name, v], i) => [containsSecret(name) ? `[REDACTED KEY ${i}]` : name, v]),
+      );
     }) ?? 'null',
   );
 }
@@ -71,7 +77,16 @@ export class AuditLogger {
         `INSERT INTO audit (timestamp, server_id, method, tool, args, decision, reason)
          VALUES (?, ?, ?, ?, ?, ?, ?)`,
       )
-      .run(Date.now(), event.serverId, event.method, event.tool ?? null, args, event.decision, event.reason ?? null);
+      .run(
+        Date.now(),
+        event.serverId,
+        event.method,
+        // Names and reasons can quote text chosen by either side.
+        event.tool === undefined ? null : (this.redact(event.tool) as string),
+        args,
+        event.decision,
+        event.reason === undefined ? null : (this.redact(event.reason) as string),
+      );
   }
 
   /** Newest first. */

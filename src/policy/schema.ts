@@ -17,5 +17,8 @@ export function compileSchema(schema: unknown): SchemaCheck {
   const ajv = new Engine({ strict: false, validateSchema: false, allErrors: false });
   addFormats(ajv);
   const validate = ajv.compile(schema);
-  return args => (validate(args) ? undefined : `arguments do not match the input schema: ${ajv.errorsText(validate.errors)}`);
+  // An asynchronous validator returns a promise, which would read as "valid".
+  if ('$async' in validate) throw new Error('asynchronous schemas are not supported');
+  return args =>
+    validate(args) === true ? undefined : `arguments do not match the input schema: ${ajv.errorsText(validate.errors)}`;
 }

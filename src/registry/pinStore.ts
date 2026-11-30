@@ -82,17 +82,16 @@ export class PinStore {
       .run(serverId, tool, hashDefinition(definition), canonical(definition));
   }
 
-  /** Approves the pending definition. The hash prefix ties approval to what was reviewed. */
-  approve(serverId: string, tool: string, hashPrefix: string): boolean {
-    if (hashPrefix.length < 8) return false;
-    const pin = this.get(serverId, tool);
-    if (!pin?.pendingHash?.startsWith(hashPrefix)) return false;
-    this.db
+  /** Approves the pending definition, identified by the full hash of what was reviewed. */
+  approve(serverId: string, tool: string, hash: string): boolean {
+    // The condition is part of the update, so a definition proposed meanwhile is not approved instead.
+    const result = this.db
       .prepare(
         `UPDATE pins SET hash = pending_hash, definition = pending_definition, approved_by_user = 1,
-           pending_hash = NULL, pending_definition = NULL WHERE server_id = ? AND tool = ?`,
+           pending_hash = NULL, pending_definition = NULL
+         WHERE server_id = ? AND tool = ? AND pending_hash = ?`,
       )
-      .run(serverId, tool);
-    return true;
+      .run(serverId, tool, hash);
+    return result.changes === 1;
   }
 }

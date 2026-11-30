@@ -46,6 +46,16 @@ const defences = [
   ['HTTP Origin check', http, 'if (origin !== undefined && ', 'if (false && origin !== undefined && '],
   ['HTTP bearer token', http, 'if (options.bearerToken) {', 'if (false) {'],
   ['orphaned server cleanup', http, 'if (!transport.sessionId || !sessions.has(transport.sessionId)) await session.close();', ''],
+  ['asynchronous schemas refused', 'src/policy/schema.ts', "if ('$async' in validate) throw new Error('asynchronous schemas are not supported');\n  return args =>\n    validate(args) === true", 'return args =>\n    validate(args)'],
+  ['approver sees real arguments', session, 'arguments: args,\n      });', 'arguments: ctx.audit.redact(args),\n      });'],
+  ['tool list rebuilt', session, 'return this.deliver(this.client, { ...response, result: page });', 'return this.deliver(this.client, { ...response, result: { ...response.result, ...page } });'],
+  ['initialize result rebuilt', session, 'const result: Record<string, unknown> = {\n      protocolVersion,', 'const result: Record<string, unknown> = {\n      ...response.result,\n      protocolVersion,'],
+  ['progress token screened', session, "if (typeof token === 'string' && token.length <= MAX_PROGRESS_TOKEN && !containsSecret(token)) return token;", 'return token as string;'],
+  ['whole secret strings redacted', 'src/audit/logger.ts', "return containsSecret(item) ? '[REDACTED]' : item;", "return item.replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----/g, '[REDACTED]');"],
+  ['secret argument names redacted', 'src/audit/logger.ts', 'containsSecret(name) ? `[REDACTED KEY ${i}]` : name', 'i < 0 ? String(containsSecret(name)) : name'],
+  ['binary fields checked', 'src/scanner/scanner.ts', "return typeof value === 'string' && value.length % 4 === 0 && BASE64.test(value);", 'return value !== BASE64;'],
+  ['full hash for approval', 'src/registry/pinStore.ts', 'WHERE server_id = ? AND tool = ? AND pending_hash = ?', "WHERE server_id = ? AND tool = ? AND pending_hash LIKE ? || '%'"],
+  ['deny patterns see resolved paths', 'src/policy/arguments.ts', "if (rule.deny.some(p => forms.some(f => p.test(f)))) return", 'if (!forms) return'],
   ['token required off loopback', http, 'if (!LOOPBACK.includes(options.host) && !options.bearerToken)', 'if (false)'],
 ];
 

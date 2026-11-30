@@ -51,3 +51,9 @@ export function checkPath(value: string, roots: string[], resolveSymlinks: boole
   }
   return undefined;
 }
+
+/** Every way of naming an accepted path that a deny pattern should be tested against. */
+export function pathForms(value: string, resolveSymlinks: boolean): string[] {
+  const normalised = posix.resolve(value);
+  return resolveSymlinks ? [value, normalised, realPrefix(normalised)] : [value, normalised];
+}

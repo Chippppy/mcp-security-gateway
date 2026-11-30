@@ -34,7 +34,9 @@ the defence is removed.
 
 - Messages that are not valid single JSON-RPC messages are rejected. Over HTTP, the SDK
   splits batches and every message is checked on its own.
-- A forwarded `tools/call` is rebuilt from the fields that were checked.
+- A forwarded `tools/call` is rebuilt from the fields that were checked; of the request
+  metadata only a short progress token survives. Tool lists and the initialize result are
+  rebuilt the same way on the way back.
 - Responses the client did not ask for are dropped.
 - The child server receives a minimal environment plus the variables the policy names.
 - HTTP mode checks `Host` and `Origin`, and requires a bearer token off loopback.

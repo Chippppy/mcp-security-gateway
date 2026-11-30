@@ -75,9 +75,9 @@
                 <h2>Results</h2>
                 <div class="post-table"><table>
                     <tr><th>Check</th><th>Result</th></tr>
-                    <tr><td>Automated tests</td><td>103 passing</td></tr>
-                    <tr><td>Defences disabled one at a time</td><td>33 of 33 make a test fail</td></tr>
-                    <tr><td>Added latency, median / 99th percentile</td><td>0.18 ms / 0.33 ms (trivial server, Ryzen 9 7950X)</td></tr>
+                    <tr><td>Automated tests</td><td>125 passing</td></tr>
+                    <tr><td>Defences disabled one at a time</td><td>43 of 43 make a test fail</td></tr>
+                    <tr><td>Added latency, median / 99th percentile</td><td>0.22 ms / 0.50 ms (trivial server, Ryzen 9 7950X)</td></tr>
                     <tr><td>Scanner: attack samples flagged</td><td>21 of 32 (66%)</td></tr>
                     <tr><td>Scanner: harmless samples wrongly flagged</td><td>6 of 40 (15%), mostly deliberately hard cases</td></tr>
                 </table></div>
@@ -86,6 +86,7 @@
                 <h2>What I learned</h2>
                 <p>The first version of this project passed all its tests and was wrong in ways the tests could not see. Its demo showed a poisoned tool being blocked. The scanner had never detected it: its pattern expected "ignore previous instructions" and the sample said "ignore <em>all</em> previous instructions". The tool disappeared only because it was missing from the allowlist. Sending requests as a JSON-RPC batch skipped the policy altogether, and a path such as <code>/home/../etc/passwd</code> passed the directory check.</p>
                 <p>So the rebuild started with tests that describe what the gateway must guarantee, run against the real process, and fail before the fix. Then I checked the tests themselves by removing one defence at a time. The first pass found two with nothing guarding them.</p>
+                <p>That still was not enough. An automated security review of the rebuilt code found nine more problems that every test and every disabled-defence check had passed over. A server could switch off argument validation with one keyword in its schema. A human approver was shown redacted arguments, not the ones about to be sent. Injected text could travel in fields the scanner never read. Each is now a failing test turned passing, but the lesson is that tests only cover the attacks someone has thought of, so a second pair of eyes earns its place.</p>
                 <p>The wider lesson for agent security: pattern matching is a tripwire. What holds up is the dull part, which is a short allowlist, strict argument rules and refusing anything unexpected.</p>
                 <p><em>Disclosure:</em> this project was written with AI coding agents, including its tests and sample attacks. The first version came from one set of agents; an audit with another found the problems above and led to the rebuild.</p>
 

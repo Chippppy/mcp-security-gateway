@@ -8,7 +8,7 @@ expressions are JavaScript syntax and ignore case.
 | Key | Default | Meaning |
 |---|---|---|
 | `version` | required | Must be `1` |
-| `redactKeys` | `password, token, secret, api_key, authorization` | Argument keys hidden in logs and approval requests |
+| `redactKeys` | `password, token, secret, api_key, authorization` | Argument keys hidden in the audit log |
 | `approval` | `{ method: deny }` | How approvals are obtained |
 | `servers` | required | One entry per server ID given to `--server` |
 
@@ -21,8 +21,10 @@ expressions are JavaScript syntax and ignore case.
 | `timeoutSeconds` | `60` | No answer in time means refused |
 
 `tty` prompts on `/dev/tty`. Terminal-based agents share that terminal, so prefer a webhook
-with them. A webhook receives `{"server", "tool", "arguments"}` (arguments redacted) and
-approves only by answering with a 2xx status and `{"approved": true}`.
+with them. A webhook receives `{"server", "tool", "arguments"}` and approves only by
+answering with a 2xx status and `{"approved": true}`. The approver sees the arguments
+exactly as they will be sent, including anything that is redacted in logs, so treat the
+webhook as trusted.
 
 ## Server entry
 
@@ -63,7 +65,9 @@ approves only by answering with a 2xx status and `{"approved": true}`.
 | `maxLength` | | Longest permitted string |
 | `deny` | `[]` | Refused patterns |
 
-Paths must be absolute and free of `..`. For stdio servers, symlinks are resolved on the
+Paths must be absolute and free of `..`. A path rule's `deny` patterns are tested against
+the text as sent, its normalised form and, for stdio servers, the file a symlink leads to;
+`denyInArguments` sees only the text as sent. For stdio servers, symlinks are resolved on the
 gateway's filesystem; for HTTP servers they cannot be.
 
 ## Reviewing blocked tools
@@ -73,7 +77,7 @@ Changed, unapproved and scanner-flagged definitions are kept as pending.
 ```bash
 mcp-gateway pins list
 mcp-gateway pins show SERVER TOOL
-mcp-gateway pins approve SERVER TOOL HASH   # hash from "pins list"
+mcp-gateway pins approve SERVER TOOL HASH   # the full hash of the definition you reviewed
 ```
 
 Approving a definition also overrides a scanner finding for that exact definition.

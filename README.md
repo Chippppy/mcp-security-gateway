@@ -77,9 +77,9 @@ server, so it shows the gateway's own cost.
 
 | | Direct | Through gateway | Added |
 |---|---|---|---|
-| p50 | 0.03 ms | 0.21 ms | 0.18 ms |
-| p95 | 0.08 ms | 0.32 ms | 0.23 ms |
-| p99 | 0.14 ms | 0.47 ms | 0.33 ms |
+| p50 | 0.03 ms | 0.25 ms | 0.22 ms |
+| p95 | 0.08 ms | 0.39 ms | 0.30 ms |
+| p99 | 0.14 ms | 0.65 ms | 0.50 ms |
 
 `npm run bench:latency`, data in [latency.json](docs/results/latency.json).
 

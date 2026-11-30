@@ -96,7 +96,7 @@ async function main(argv: string[]) {
     const pins = new PinStore(openState(stateDir));
     if (action === 'list') {
       for (const pin of pins.list()) {
-        const state = pin.pendingHash ? `pending ${pin.pendingHash.slice(0, 16)}` : 'approved';
+        const state = pin.pendingHash ? `pending ${pin.pendingHash}` : 'approved';
         console.log(`${printable(pin.serverId)}\t${printable(pin.tool)}\t${state}`);
       }
       return;
@@ -104,13 +104,13 @@ async function main(argv: string[]) {
     if (action === 'show' && tool) {
       const pin = pins.get(serverId, tool);
       if (!pin) throw new Error('No such pin');
-      console.log(`approved: ${printable(pin.definition ?? '(none)')}`);
-      console.log(`pending:  ${printable(pin.pendingDefinition ?? '(none)')}`);
+      console.log(`approved: ${pin.hash ?? '-'}\n  ${printable(pin.definition ?? '(none)')}`);
+      console.log(`pending:  ${pin.pendingHash ?? '-'}\n  ${printable(pin.pendingDefinition ?? '(none)')}`);
       return;
     }
     if (action === 'approve' && hash) {
       if (!pins.approve(serverId, tool, hash)) {
-        throw new Error('Nothing approved: the hash does not match a pending definition (8+ characters)');
+        throw new Error('Nothing approved: give the full hash of the pending definition');
       }
       console.log('Approved. Restart the client session or refresh its tool list.');
       return;

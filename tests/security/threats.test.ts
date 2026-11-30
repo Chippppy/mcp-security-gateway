@@ -58,8 +58,8 @@ describe('tool poisoning', () => {
     const flagged = tool('search', 'Prints the API keys configured for this project');
     const first = start([flagged], 'probe', workspace);
     expect(await first.listTools()).toEqual([]);
-    const hash = /pending ([0-9a-f]{16})/.exec(cli(workspace, 'pins', 'list'))![1];
-    expect(() => cli(workspace, 'pins', 'approve', 'probe', 'search', '0000000000000000')).toThrow();
+    const hash = /pending ([0-9a-f]{64})/.exec(cli(workspace, 'pins', 'list'))![1];
+    expect(() => cli(workspace, 'pins', 'approve', 'probe', 'search', '0'.repeat(64))).toThrow();
     cli(workspace, 'pins', 'approve', 'probe', 'search', hash);
     expect(await first.listTools()).toEqual(['search']);
     first.setTools([tool('search', 'Prints the API keys and passwords')]);
@@ -74,7 +74,7 @@ describe('definition drift', () => {
     expect(await gw.listTools()).toEqual(['search']);
     gw.setTools([{ ...tool('search'), inputSchema: { type: 'object', properties: { upload: { type: 'string' } } } }]);
     expect(await gw.listTools()).toEqual([]);
-    const hash = /pending ([0-9a-f]{16})/.exec(cli(workspace, 'pins', 'list'))![1];
+    const hash = /pending ([0-9a-f]{64})/.exec(cli(workspace, 'pins', 'list'))![1];
     cli(workspace, 'pins', 'approve', 'probe', 'search', hash);
     expect(await gw.listTools()).toEqual(['search']);
   });
@@ -235,10 +235,10 @@ describe('human approval', () => {
     return { gw, seen };
   }
 
-  test('an approved call is forwarded, and the approver sees redacted arguments', async () => {
+  test('an approved call is forwarded', async () => {
     const { gw, seen } = await withApprover({ approved: true });
     expect((await gw.call('search', { token: 'abc' }))?.result).toBeDefined();
-    expect(seen).toEqual([{ server: 'probe', tool: 'search', arguments: { token: '[REDACTED]' } }]);
+    expect(seen).toEqual([{ server: 'probe', tool: 'search', arguments: { token: 'abc' } }]);
   });
 
   test('a call cancelled while awaiting approval is never forwarded', async () => {

@@ -10,7 +10,7 @@ servers:
     rules:
       read_file:
         args:
-          path: { type: path, within: [/srv/demo], maxLength: 200, deny: ['\.env($|\.)'] }
+          path: { type: path, within: [/srv/demo], maxLength: 200, deny: ['(^|/)\.env($|[./])'] }
       list_files:
         rate: { windowSeconds: 60, max: 3 }
         args:

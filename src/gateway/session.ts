@@ -14,6 +14,7 @@ import {
 import { AuditEvent } from '../audit/logger';
 import { checkArguments } from '../policy/arguments';
 import { Limit } from '../policy/rateLimiter';
+import { containsSecret } from '../policy/secrets';
 import { Catalog } from '../registry/catalog';
 import { describe, scanDefinition, scanOutput } from '../scanner/scanner';
 import { GatewayContext } from './context';
@@ -46,6 +47,17 @@ const limit = (bucket: string, rate: { windowSeconds: number; max: number }): Li
   windowMs: rate.windowSeconds * 1000,
   max: rate.max,
 });
+
+const MAX_PROGRESS_TOKEN = 128;
+
+/** The one piece of request metadata passed on with a tool call, so it must not carry data out. */
+function safeProgressToken(token: unknown): string | number | undefined {
+  if (typeof token === 'number' && Number.isSafeInteger(token)) return token;
+  if (typeof token === 'string' && token.length <= MAX_PROGRESS_TOKEN && !containsSecret(token)) return token;
+  return undefined;
+}
+
+const progressMeta = (token: unknown) => (token === undefined ? {} : { _meta: { progressToken: token as string } });
 
 export interface SessionOptions {
   /** True when the server shares this filesystem, so symlinks can be checked. */
@@ -164,7 +176,7 @@ export class GatewaySession {
       id,
       method,
       forwarded: false,
-      progressToken: request.params?._meta?.progressToken,
+      progressToken: safeProgressToken(request.params?._meta?.progressToken),
     };
     this.fromClientPending.set(key(id), pending);
 
@@ -214,7 +226,8 @@ export class GatewaySession {
       const approved = await ctx.approver.request({
         server: ctx.serverId,
         tool: name,
-        arguments: ctx.audit.redact(args),
+        // Exactly what will be sent. Approving something else would be no approval.
+        arguments: args,
       });
       // The request may have been cancelled, or the tool changed, while we waited.
       if (this.closed || this.fromClientPending.get(key(pending.id)) !== pending) return;
@@ -225,7 +238,7 @@ export class GatewaySession {
     this.record({ method: 'tools/call', tool: name, args, decision: 'allow' });
     // Rebuilt from known fields, so nothing unchecked rides along.
     await this.forward(
-      { ...request, params: { name, arguments: args, _meta: request.params?._meta } },
+      { ...request, params: { name, arguments: args, ...progressMeta(pending.progressToken) } },
       pending,
     );
   }
@@ -301,16 +314,23 @@ export class GatewaySession {
       const tools = response.result.tools;
       if (!Array.isArray(tools)) return this.fail(pending.id, INTERNAL_ERROR, 'The server sent a malformed tool list');
       const visible = this.catalog.accept(tools, pending.firstPage ?? true);
-      return this.deliver(this.client, { ...response, result: { ...response.result, tools: visible } });
+      // Rebuilt from checked fields: anything else the server added has not been looked at.
+      const next = response.result.nextCursor;
+      const page = { tools: visible, ...(typeof next === 'string' ? { nextCursor: next } : {}) };
+      return this.deliver(this.client, { ...response, result: page });
     }
     const problem = this.screen(method, response.result, tool);
     return problem ? withhold(problem) : this.deliver(this.client, response);
   }
 
   private initializeResult(response: JSONRPCResultResponse): JSONRPCResultResponse {
+    const { protocolVersion, capabilities, serverInfo, instructions } = response.result as Record<string, unknown>;
+    // Only these fields are passed on, each checked below.
     const result: Record<string, unknown> = {
-      ...response.result,
-      capabilities: serverCapabilities(this.ctx.policy, response.result.capabilities),
+      protocolVersion,
+      capabilities: serverCapabilities(this.ctx.policy, capabilities),
+      serverInfo,
+      ...(typeof instructions === 'string' ? { instructions } : {}),
     };
     // Server instructions and metadata can end up in the model's system prompt.
     const mode = this.ctx.policy.scanner.descriptions;

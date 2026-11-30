@@ -1,6 +1,6 @@
 import { ArgRule, ServerPolicy } from '../config/policy';
 import { strings } from '../util/walk';
-import { checkPath } from './paths';
+import { checkPath, pathForms } from './paths';
 import { containsSecret } from './secrets';
 
 function checkValue(name: string, value: unknown, rule: ArgRule, resolveSymlinks: boolean): string | undefined {
@@ -15,6 +15,9 @@ function checkValue(name: string, value: unknown, rule: ArgRule, resolveSymlinks
   if (rule.type === 'path') {
     const problem = checkPath(value as string, rule.within!, resolveSymlinks);
     if (problem) return `argument "${name}" ${problem}`;
+    // "dir/.env/." and a symlink to ".env" name the same file as ".env".
+    const forms = pathForms(value as string, resolveSymlinks);
+    if (rule.deny.some(p => forms.some(f => p.test(f)))) return `argument "${name}" matches a denied pattern`;
   }
   return undefined;
 }
