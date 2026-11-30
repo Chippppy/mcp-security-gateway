@@ -1,0 +1,89 @@
+{
+  "command": "npm run bench:latency",
+  "measuredAt": "2026-11-30T07:56:39.550Z",
+  "environment": {
+    "node": "v26.0.0",
+    "platform": "linux 7.2.14-zen1-1-zen",
+    "cpu": "AMD Ryzen 9 7950X 16-Core Processor"
+  },
+  "method": "5 rounds of 2000 sequential calls after 200 warm-up calls; median across rounds",
+  "summary": {
+    "p50": {
+      "directMs": 0.031,
+      "gatewayMs": 0.209,
+      "addedMs": 0.178
+    },
+    "p95": {
+      "directMs": 0.084,
+      "gatewayMs": 0.316,
+      "addedMs": 0.232
+    },
+    "p99": {
+      "directMs": 0.137,
+      "gatewayMs": 0.465,
+      "addedMs": 0.328
+    }
+  },
+  "rounds": [
+    {
+      "direct": {
+        "p50": 0.031,
+        "p95": 0.105,
+        "p99": 0.2
+      },
+      "gateway": {
+        "p50": 0.221,
+        "p95": 0.316,
+        "p99": 0.447
+      }
+    },
+    {
+      "gateway": {
+        "p50": 0.22,
+        "p95": 0.313,
+        "p99": 0.471
+      },
+      "direct": {
+        "p50": 0.03,
+        "p95": 0.066,
+        "p99": 0.115
+      }
+    },
+    {
+      "direct": {
+        "p50": 0.029,
+        "p95": 0.07,
+        "p99": 0.121
+      },
+      "gateway": {
+        "p50": 0.196,
+        "p95": 0.34,
+        "p99": 0.465
+      }
+    },
+    {
+      "gateway": {
+        "p50": 0.209,
+        "p95": 0.318,
+        "p99": 0.495
+      },
+      "direct": {
+        "p50": 0.032,
+        "p95": 0.084,
+        "p99": 0.181
+      }
+    },
+    {
+      "direct": {
+        "p50": 0.059,
+        "p95": 0.096,
+        "p99": 0.137
+      },
+      "gateway": {
+        "p50": 0.193,
+        "p95": 0.292,
+        "p99": 0.403
+      }
+    }
+  ]
+}
