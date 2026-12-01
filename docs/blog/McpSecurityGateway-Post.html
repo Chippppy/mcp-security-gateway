@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="A proxy that enforces policy on an AI agent&#x27;s tool calls, and what testing it properly revealed.">
+    <meta name="description" content="A proxy that enforces policy on an AI agent&#x27;s tool calls, and what testing it turned up.">
     <title>Securing MCP tool calls: what I built and what I learned — Write-up</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -55,18 +55,18 @@
             </header>
 
             <div class="post-body container">
-                <h2>The idea, without the jargon</h2>
-                <p>AI assistants can now do things, such as reading files and sending messages, using add-on tools that other people write. This project is a security desk between the two: you list what is allowed, and every tool call is checked against that list before it goes through.</p>
+                <h2>What it does</h2>
+                <p>AI assistants can now do things, such as reading files and sending messages, using add-on tools that other people write. This project sits between the two. You list what's allowed, and it checks every tool call against that list before letting it through.</p>
                 <figure class="post-figure">
-                    <img src="../assets/gateway-explainer.svg" alt="A checkpoint between an AI assistant and its tools asks four questions, then allows or refuses the request" loading="lazy">
-                    <figcaption>The gateway in one picture.</figcaption>
+                    <img src="../assets/gateway-explainer.svg" alt="The gateway sits between an AI assistant and its tools, runs four checks, then allows or blocks the request" loading="lazy">
+                    <figcaption>Where the gateway sits.</figcaption>
                 </figure>
 
-                <h2>What can go wrong</h2>
+                <h2>The problem</h2>
                 <p>The <a href="https://modelcontextprotocol.io">Model Context Protocol</a> lets an AI agent use tools served by other programs. The agent reads each tool's description to decide what to do, which means a server can write instructions straight into the model's context. It can also change a description after you have approved it, claim the name of a tool you already trust, or return output that tries to redirect the agent.</p>
                 <p>I wanted something that sits between the two and decides what the agent may see and do, without needing changes to either side.</p>
 
-                <h2>How the checkpoint works</h2>
+                <h2>How it works</h2>
                 <p>The gateway speaks MCP on both sides, over stdio or Streamable HTTP, and denies anything it was not told to permit.</p>
                 <ul>
                     <li><strong>Policy.</strong> A YAML file lists the allowed tools and rules for each argument: types, patterns, lengths and the directories a path may point into.</li>
@@ -76,10 +76,10 @@
                 </ul>
                 <figure class="post-figure">
                     <img src="../assets/mcp-gateway-demo.gif" alt="Demo recording: seven attacks blocked, the audit log, and each defence switched off in turn" loading="lazy">
-                    <figcaption>Drawn from the output of the demo and the defence check: a real MCP client, the gateway and a deliberately malicious server.</figcaption>
+                    <figcaption>Made from the output of the demo and the defence check. The demo uses a real MCP client and a test server that behaves maliciously.</figcaption>
                 </figure>
 
-                <h2>What was measured</h2>
+                <h2>Results</h2>
                 <div class="post-table"><table>
                     <tr><th>Check</th><th>Result</th></tr>
                     <tr><td>Automated tests</td><td>126 passing</td></tr>
@@ -88,16 +88,16 @@
                     <tr><td>Scanner: attack samples flagged</td><td>21 of 32 (66%)</td></tr>
                     <tr><td>Scanner: harmless samples wrongly flagged</td><td>6 of 40 (15%), mostly deliberately hard cases</td></tr>
                 </table></div>
-                <p>The scanner numbers deserve their context. The rules and the samples were written together, so these figures overstate how it would fare against a stranger. Even so it caught none of the attacks that were paraphrased, written in another language, or disguised with spacing and look-alike letters.</p>
+                <p>The scanner numbers need some context. The rules and the samples were written together, so these figures overstate how it would fare against a stranger. Even so it caught none of the attacks that were paraphrased, written in another language, or disguised with spacing and look-alike letters.</p>
 
                 <h2>What I learned</h2>
                 <p>The first version of this project passed all its tests and was wrong in ways the tests could not see. Its demo showed a poisoned tool being blocked. The scanner had never detected it: its pattern expected "ignore previous instructions" and the sample said "ignore <em>all</em> previous instructions". The tool disappeared only because it was missing from the allowlist. Sending requests as a JSON-RPC batch skipped the policy altogether, and a path such as <code>/home/../etc/passwd</code> passed the directory check.</p>
                 <p>So the rebuild started with tests that describe what the gateway must guarantee, run against the real process, and fail before the fix. The tests themselves were then checked by removing one defence at a time. The first pass found two with nothing guarding them.</p>
-                <p>That still was not enough. An automated security review of the rebuilt code found nine more problems that every test and every disabled-defence check had passed over. A server could switch off argument validation with one keyword in its schema. A human approver was shown redacted arguments, not the ones about to be sent. Injected text could travel in fields the scanner never read. Each is now a failing test turned passing, but the lesson is that tests only cover the attacks someone has thought of, so a second pair of eyes earns its place.</p>
-                <p>The wider lesson for agent security: pattern matching is a tripwire. What holds up is the dull part, which is a short allowlist, strict argument rules and refusing anything unexpected.</p>
+                <p>That still was not enough. An automated security review of the rebuilt code found nine more problems that every test and every disabled-defence check had passed over. A server could switch off argument validation with one keyword in its schema. A human approver was shown redacted arguments, not the ones about to be sent. Injected text could travel in fields the scanner never read. Each one now has a test that failed before the fix and passes after it. Tests only cover the attacks someone has thought of, so it is worth having another reviewer look.</p>
+                <p>For agent security more broadly, pattern matching only catches the obvious attacks. The real protection comes from simpler things: a short allowlist, strict argument rules and refusing anything unexpected.</p>
                 <p><em>Disclosure:</em> this project was written with AI coding agents, including its tests and sample attacks. The first version came from one set of agents; an audit with another found the problems above and led to the rebuild.</p>
 
-                <h2>Still open</h2>
+                <h2>What's next</h2>
                 <p>Testing against widely used third-party MCP servers, measuring the scanner on attacks written by other people, and per-item rules for resources and prompts. The gateway also cannot stop a malicious local server from acting on its own, so untrusted servers still need a sandbox.</p>
                 <div class="post-cta"><a class="btn btn--primary" href="https://github.com/Chippppy/mcp-security-gateway" rel="noopener noreferrer" target="_blank">Source code</a></div>
             </div>
