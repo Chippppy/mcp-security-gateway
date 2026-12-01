@@ -22,9 +22,10 @@ This gateway is the security desk in between. You write down what is allowed. Ev
 
 ## Watch it refuse things
 
-![The demo: seven attacks refused by the gateway, then the audit log](docs/assets/mcp-gateway-demo.gif)
+![The demo: an ordinary request is allowed and seven attacks are blocked, the audit log lists each refusal, and 44 defences are switched off one at a time](docs/assets/mcp-gateway-demo.gif)
 
-*Real output of `npm run demo` and `npm run check:defences`, replayed at reading speed.*
+*Recorded from `npm run demo` and `npm run check:defences`; the lists and tables are drawn from what they
+printed. The defence check takes several minutes and is replayed quickly.*
 
 ## Try it
 
