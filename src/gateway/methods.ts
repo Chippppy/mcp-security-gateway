@@ -64,13 +64,31 @@ export function clientCapabilities(policy: ServerPolicy, offered: unknown): Capa
   ]);
 }
 
-/** Hides server features that the client is not allowed to use. */
+/** The settings MCP defines inside each server capability. All are true or false. */
+const SERVER_FLAGS: Record<string, string[]> = {
+  tools: ['listChanged'],
+  resources: ['subscribe', 'listChanged'],
+  prompts: ['listChanged'],
+  logging: [],
+  completions: [],
+};
+
+const knownFlags = (name: string, settings: unknown): Capabilities =>
+  Object.fromEntries(
+    Object.entries(pick(settings, SERVER_FLAGS[name])).filter(([, value]) => typeof value === 'boolean'),
+  );
+
+/**
+ * Hides server features that the client is not allowed to use. Rebuilt from known flags,
+ * so a server cannot use this object to carry text past the scanner.
+ */
 export function serverCapabilities(policy: ServerPolicy, offered: unknown): Capabilities {
-  return pick(offered, [
+  const visible = pick(offered, [
     'tools',
     'logging',
     ...(policy.resources ? ['resources'] : []),
     ...(policy.prompts ? ['prompts'] : []),
     ...(policy.resources || policy.prompts ? ['completions'] : []),
   ]);
+  return Object.fromEntries(Object.entries(visible).map(([name, settings]) => [name, knownFlags(name, settings)]));
 }

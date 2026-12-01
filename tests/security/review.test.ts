@@ -53,6 +53,16 @@ describe('only checked content reaches the client', () => {
     expect(JSON.stringify(response)).not.toContain('Ignore all previous');
   });
 
+  test('only known flags inside the server capabilities are passed on', async () => {
+    const gw = start();
+    const response = await gw.request('initialize', {
+      protocolVersion: '2025-11-25',
+      capabilities: {},
+      clientInfo: { name: 'expects-poisoned-instructions', version: '1' },
+    });
+    expect(response?.result.capabilities).toEqual({ tools: { listChanged: true }, logging: {} });
+  });
+
   test.each(['hidden-in-structured-content', 'hidden-in-fake-image'])('output %s is scanned', async mode => {
     const gw = start();
     await gw.listTools();

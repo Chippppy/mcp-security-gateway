@@ -50,6 +50,7 @@ const defences = [
   ['approver sees real arguments', session, 'arguments: args,\n      });', 'arguments: ctx.audit.redact(args),\n      });'],
   ['tool list rebuilt', session, 'return this.deliver(this.client, { ...response, result: page });', 'return this.deliver(this.client, { ...response, result: { ...response.result, ...page } });'],
   ['initialize result rebuilt', session, 'const result: Record<string, unknown> = {\n      protocolVersion,', 'const result: Record<string, unknown> = {\n      ...response.result,\n      protocolVersion,'],
+  ['server capabilities rebuilt', 'src/gateway/methods.ts', 'knownFlags(name, settings)]', '(settings ?? knownFlags(name, settings)) as Capabilities]'],
   ['progress token screened', session, "if (typeof token === 'string' && token.length <= MAX_PROGRESS_TOKEN && !containsSecret(token)) return token;", 'return token as string;'],
   ['whole secret strings redacted', 'src/audit/logger.ts', "return containsSecret(item) ? '[REDACTED]' : item;", "return item.replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----/g, '[REDACTED]');"],
   ['secret argument names redacted', 'src/audit/logger.ts', 'containsSecret(name) ? `[REDACTED KEY ${i}]` : name', 'i < 0 ? String(containsSecret(name)) : name'],
