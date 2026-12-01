@@ -138,5 +138,5 @@ npm run check:defences   # disables each defence in turn and requires a test to 
 
 ---
 
-[Write-up](docs/blog/McpSecurityGateway-Post.html) · [Architecture](docs/architecture.md) ·
+[Write-up](https://harrychipman.com/posts/McpSecurityGateway-Post.html) · [Architecture](docs/architecture.md) ·
 [Policy reference](docs/policy-reference.md) · [Threat model](docs/threat-model.md) · MIT licence
