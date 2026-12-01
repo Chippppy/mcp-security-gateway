@@ -8,7 +8,10 @@ BODY = """
 <h2>What it does</h2>
 <p>AI assistants can now do things, such as reading files and sending messages, using add-on tools that other people write. This project sits between the two. You list what's allowed, and it checks every tool call against that list before letting it through.</p>
 <figure class="post-figure">
-    <img src="../assets/gateway-explainer.svg" alt="The gateway sits between an AI assistant and its tools, runs four checks, then allows or blocks the request" loading="lazy">
+    <picture>
+        <source media="(max-width: 600px)" srcset="../assets/gateway-explainer-phone.svg">
+        <img src="../assets/gateway-explainer.svg" alt="The gateway sits between an AI assistant and its tools, runs four checks, then allows or blocks the request" loading="lazy">
+    </picture>
     <figcaption>Where the gateway sits.</figcaption>
 </figure>
 

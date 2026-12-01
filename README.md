@@ -15,7 +15,10 @@ AI assistants can use tools to read files, send messages and look things up. Oth
 
 This gateway sits between the assistant and its tools. You write down what's allowed. It checks every tool call against that list, checks what the tools send back, and says why when it refuses something. It can't catch everything: see [Limitations](#limitations).
 
-![The gateway sits between an AI assistant and its tools, runs four checks, then allows or blocks the request and logs it](docs/assets/gateway-explainer.svg)
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/assets/gateway-explainer-phone.svg">
+  <img alt="The gateway sits between an AI assistant and its tools, runs four checks, then allows or blocks the request and logs it" src="docs/assets/gateway-explainer.svg">
+</picture>
 
 ## Demo
 

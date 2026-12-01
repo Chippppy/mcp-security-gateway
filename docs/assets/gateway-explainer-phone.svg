@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 700" width="400" height="700" role="img" aria-labelledby="t d">
+<title id="t">How the gateway works</title>
+<desc id="d">An AI assistant asks to use a tool. The gateway runs four checks, then allows or blocks the request and logs it.</desc>
+<rect width="400" height="700" fill="#0f1218"/>
+<text x="200.0" y="40" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#e6e8ee" text-anchor="middle" >How the gateway works</text>
+<text x="200.0" y="70" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#98a1b3" text-anchor="middle" >It sits between an AI assistant</text>
+<text x="200.0" y="91.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#98a1b3" text-anchor="middle" >and the tools it uses</text>
+<rect id="b1" x="20" y="112" width="360" height="64" rx="6" fill="#191f29" stroke="#2d3544" stroke-width="1.5"/>
+<text x="200.0" y="137.6" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#e6e8ee" text-anchor="middle" data-box="b1" >AI assistant</text>
+<text x="200.0" y="161.6" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#e6e8ee" text-anchor="middle" data-box="b1" >“Please read this file for me”</text>
+<marker id="mf0a83a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a83a"/></marker>
+<line x1="200" y1="180" x2="200" y2="204" stroke="#f0a83a" stroke-width="2.5" marker-end="url(#mf0a83a)"/>
+<rect id="b2" x="20" y="208" width="360" height="316" rx="6" fill="#131821" stroke="#f0a83a" stroke-width="2"/>
+<text x="200.0" y="240" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#f0a83a" text-anchor="middle" >THE GATEWAY CHECKS</text>
+<rect id="b3" x="36" y="260" width="328" height="44" rx="6" fill="#191f29" stroke="#2d3544" stroke-width="1.5"/>
+<text x="200.0" y="287.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#e6e8ee" text-anchor="middle" data-box="b3" >Is this tool on the list?</text>
+<rect id="b4" x="36" y="314" width="328" height="44" rx="6" fill="#191f29" stroke="#2d3544" stroke-width="1.5"/>
+<text x="200.0" y="341.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#e6e8ee" text-anchor="middle" data-box="b4" >Are the details within limits?</text>
+<rect id="b5" x="36" y="368" width="328" height="44" rx="6" fill="#191f29" stroke="#2d3544" stroke-width="1.5"/>
+<text x="200.0" y="395.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#e6e8ee" text-anchor="middle" data-box="b5" >Changed since it was approved?</text>
+<rect id="b6" x="36" y="422" width="328" height="44" rx="6" fill="#191f29" stroke="#2d3544" stroke-width="1.5"/>
+<text x="200.0" y="449.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#e6e8ee" text-anchor="middle" data-box="b6" >Anything that looks like a trick?</text>
+<text x="200.0" y="498" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#98a1b3" text-anchor="middle" >Replies from the tool are checked too</text>
+<marker id="m6fbf8a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6fbf8a"/></marker>
+<line x1="110" y1="528" x2="110" y2="558" stroke="#6fbf8a" stroke-width="2.5" marker-end="url(#m6fbf8a)"/>
+<marker id="me5646e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e5646e"/></marker>
+<line x1="290" y1="528" x2="290" y2="558" stroke="#e5646e" stroke-width="2.5" marker-end="url(#me5646e)"/>
+<rect id="b7" x="20" y="562" width="174" height="68" rx="6" fill="#191f29" stroke="#6fbf8a" stroke-width="1.5"/>
+<text x="107.0" y="590.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#6fbf8a" text-anchor="middle" data-box="b7" >Allowed</text>
+<text x="107.0" y="612.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#e6e8ee" text-anchor="middle" data-box="b7" >The tool runs</text>
+<rect id="b8" x="206" y="562" width="174" height="68" rx="6" fill="#191f29" stroke="#e5646e" stroke-width="1.5"/>
+<text x="293.0" y="590.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#e5646e" text-anchor="middle" data-box="b8" >Blocked</text>
+<text x="293.0" y="612.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#e6e8ee" text-anchor="middle" data-box="b8" >You see why</text>
+<text x="200.0" y="660" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#98a1b3" text-anchor="middle" >Everything is logged. An attack worded</text>
+<text x="200.0" y="680.3" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#98a1b3" text-anchor="middle" >in a new way can still get through.</text>
+</svg>
