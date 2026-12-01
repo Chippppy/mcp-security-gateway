@@ -1,5 +1,7 @@
 # MCP Security Gateway
 
+`a security checkpoint for AI tool use`
+
 A proxy between an AI agent and its [MCP](https://modelcontextprotocol.io) servers. It
 decides which tools the agent can see and call, checks every argument, blocks tool
 definitions that change or look poisoned, and logs what happened.
@@ -8,6 +10,17 @@ definitions that change or look poisoned, and logs what happened.
 agent  <-->  mcp-gateway  <-->  MCP server
               policy, pins, scanner, approvals, audit log
 ```
+
+## The idea, without the jargon
+
+AI assistants can now *do* things: read files, send messages, look things up. They do it through add-on **tools**, often written by someone else. A tool can quietly ask for more than it should, change what it does after you agreed to it, or slip instructions to the assistant that you never see.
+
+This gateway is the security desk in between. You write down what is allowed. Every tool call is checked against that list before it reaches a tool, replies are screened on the way back, and refusals come with a reason. Like any checkpoint, it has limits, listed under
+[where it stops](#where-it-stops).
+
+![A checkpoint between an AI assistant and its tools: four checks, then the request is allowed or refused, and logged](docs/assets/gateway-explainer.svg)
+
+## Watch it refuse things
 
 ![The demo: seven attacks refused by the gateway, then the audit log](docs/assets/mcp-gateway-demo.gif)
 
@@ -26,7 +39,7 @@ The demo connects a real MCP client through the gateway to a deliberately malici
 (its payloads are inert) and checks seven attacks: tool poisoning, changed definitions,
 excess tools, path traversal, credential exfiltration, name shadowing and call flooding.
 
-## Use it with your own server
+## Put it in front of your own server
 
 Write a policy ([reference](docs/policy-reference.md)):
 
@@ -46,7 +59,7 @@ servers:
 
 Then put the gateway in front of the server in your MCP client's configuration, using
 absolute paths. The filesystem server here only illustrates the shape; the gateway has not
-been tested against it (see [Limitations](#limitations)):
+been tested against it (see [where it stops](#where-it-stops)):
 
 ```json
 {
@@ -68,7 +81,7 @@ Streamable HTTP works on either side: `--url` for a remote server, and
 
 See what was refused with `node dist/main.js audit --decision deny`.
 
-## Results
+## What was measured
 
 ### Latency
 
@@ -97,7 +110,10 @@ detection is likely lower.
 Treat the scanner as a tripwire; the allowlist, argument rules and pinning are what hold.
 `npm run eval:scanner`, [full results](docs/results/scanner.md).
 
-## Limitations
+## Where it stops
+
+> [!WARNING]
+> A checkpoint is not a sandbox. Know what it does not cover.
 
 - A malicious stdio server runs as your user. The gateway only controls what passes
   through MCP; sandbox untrusted servers separately.
@@ -110,13 +126,15 @@ Treat the scanner as a tripwire; the allowlist, argument rules and pinning are w
 
 The full list is in the [threat model](docs/threat-model.md).
 
-## Development
+## Working on it
 
 ```bash
 npm run lint
 npm test
 npm run check:defences   # disables each defence in turn and requires a test to fail
 ```
+
+---
 
 [Write-up](docs/blog/McpSecurityGateway-Post.html) · [Architecture](docs/architecture.md) ·
 [Policy reference](docs/policy-reference.md) · [Threat model](docs/threat-model.md) · MIT licence
