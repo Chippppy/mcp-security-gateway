@@ -45,7 +45,8 @@ servers:
 ```
 
 Then put the gateway in front of the server in your MCP client's configuration, using
-absolute paths:
+absolute paths. The filesystem server here only illustrates the shape; the gateway has not
+been tested against it (see [Limitations](#limitations)):
 
 ```json
 {
