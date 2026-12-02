@@ -1,5 +1,7 @@
 # MCP Security Gateway
 
+[![CI](https://github.com/Chippppy/mcp-security-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/Chippppy/mcp-security-gateway/actions/workflows/ci.yml)
+
 A proxy between an AI agent and its [MCP](https://modelcontextprotocol.io) servers. It
 decides which tools the agent can see and call, checks every argument, blocks tool
 definitions that change or look poisoned, and logs what happened.
@@ -29,9 +31,11 @@ minutes, so it is sped up here.*
 
 ## Quick start
 
-Requires Node.js 22 or later.
+Requires Git and Node.js 22 or later.
 
 ```bash
+git clone https://github.com/Chippppy/mcp-security-gateway
+cd mcp-security-gateway
 npm ci
 npm run demo
 ```
